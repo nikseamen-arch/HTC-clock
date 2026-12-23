@@ -1,0 +1,127 @@
+name: APK
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Опубликовать APK в разделе Releases
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CERT_SHA256: 3c33c6bd97df977e509ad5bfba2003bd83a13a54fed2c8ab4814d590b9afc461
+    steps:
+      - uses: actions/checkout@v7
+
+      # Архив с исходниками можно загрузить в корень репозитория с телефона: он распакуется сам.
+      - name: Распаковать архив
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "Архива нет"; exit 0; fi
+          if [ ${#zips[@]} -gt 1 ]; then echo "::error::Оставьте в корне один zip-архив"; exit 1; fi
+          tmp=$(mktemp -d)
+          unzip -q "${zips[0]}" -d "$tmp"
+          settings=$(find "$tmp" -name settings.gradle.kts -print -quit)
+          if [ -z "$settings" ]; then echo "::error::В архиве нет settings.gradle.kts"; exit 1; fi
+          if [ -n "$(find "$tmp" \( -name '*.jks' -o -name '*.keystore' -o -name keystore.properties \) -print -quit)" ]; then
+            echo "::error::В архиве ключ или пароли. Удалите архив из репозитория и загрузите версию без ключа"
+            exit 1
+          fi
+          rsync -a --delete --exclude .git --exclude .github "$(dirname "$settings")/" ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Распакованы исходники из архива"
+          git push
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Android SDK
+        run: |
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$manager" --licenses > /dev/null || true
+          "$manager" "platforms;android-37.2" "build-tools;37.0.0" || echo "::warning::Недостающее загрузит Gradle"
+
+      - name: Ключ подписи
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PROPERTIES" ]; then
+            echo "::warning::Секретов нет. Собирается проверочный APK, поверх установленного он не встанет"
+            echo "task=assembleDebug" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$KEYSTORE_PROPERTIES" | tr -d '\r' > keystore.properties
+          store=$(sed -n 's/^storeFile=//p' keystore.properties)
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$store"
+          echo "task=assembleRelease" >> "$GITHUB_OUTPUT"
+
+      - name: Сборка
+        run: |
+          set -o pipefail
+          sh gradlew ":app:${{ steps.key.outputs.task }}" --stacktrace 2>&1 | tee build.log
+
+      - name: Ошибки сборки
+        if: failure()
+        run: |
+          [ -f build.log ] || exit 0
+          {
+            echo '### Скопируйте этот текст'
+            echo '```'
+            grep -E '^e: |error:|What went wrong' -A 4 build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Имя и подпись APK
+        id: apk
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          mkdir -p out
+          if [ "${{ steps.key.outputs.task }}" = assembleRelease ]; then
+            file="out/FlipClock-$version.apk"
+            cp app/build/outputs/apk/release/app-release.apk "$file"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$file" | tee certs.txt
+            grep -qi "$CERT_SHA256" certs.txt || { echo "::error::APK подписан другим ключом"; exit 1; }
+          else
+            file="out/FlipClock-$version-debug.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$file"
+          fi
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FlipClock-${{ steps.apk.outputs.version }}
+          path: out/*.apk
+
+      - name: Релиз
+        if: inputs.release && steps.key.outputs.task == 'assembleRelease'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.apk.outputs.version }}" "${{ steps.apk.outputs.file }}" \
+            --target "$(git rev-parse HEAD)" --title "FlipClock ${{ steps.apk.outputs.version }}" --notes-file CHANGELOG.md
+
+      - name: Убрать ключ
+        if: always()
+        run: rm -f -- *.jks keystore.properties
