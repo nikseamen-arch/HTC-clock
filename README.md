@@ -8,7 +8,7 @@
 2. Откройте Settings → Secrets and variables → Actions → New repository secret и добавьте два секрета:
    - `KEYSTORE_BASE64`: ключ подписи в виде текста base64;
    - `KEYSTORE_PROPERTIES`: всё содержимое keystore.properties.
-3. На вкладке Code нажмите Add file → Upload files и загрузите архив `FlipClock-3.74-GitHub.zip`, не распаковывая.
+3. На вкладке Code нажмите Add file → Upload files и загрузите архив `FlipClock-3.75-GitHub.zip`, не распаковывая.
 4. Нажмите Add file → Create new file, введите имя `.github/workflows/build.yml`, вставьте текст этого файла и сохраните в ветку main.
 5. Откройте вкладку Actions. Сборка распакует архив в репозиторий, соберёт и подпишет APK.
 6. Откройте завершённую сборку и скачайте FlipClock внизу страницы, в разделе Artifacts. APK лежит внутри zip.

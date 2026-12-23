@@ -94,12 +94,15 @@ object DualUpdater {
         }
     }
 
-    fun render(context: Context, layout: Int, options: android.os.Bundle): RemoteViews {
+    fun render(context: Context, layout: Int, options: android.os.Bundle): RemoteViews =
+        sizedViews(options) { one, count -> renderSize(context, layout, one, count) }
+
+    private fun renderSize(context: Context, layout: Int, options: android.os.Bundle, variants: Int): RemoteViews {
         val store = DualPrefs(context)
         val cards = layout == R.layout.widget_dual_halves || layout == R.layout.widget_dual_cards
         val views = RemoteViews(context.packageName, if (cards) R.layout.widget_dual_halves else layout)
         val density = context.resources.displayMetrics.density
-        val (widthDp, heightDp) = cellSize(context, options)
+        val (widthDp, heightDp) = cellSize(context, options, if (layout == R.layout.widget_dual_strip) 40 else 110)
         val widthPx = (widthDp * density).roundToInt()
         val heightPx = (heightDp * density).roundToInt()
         val open = PendingIntent.getActivity(
@@ -114,8 +117,8 @@ object DualUpdater {
         val rows = layout == R.layout.widget_dual_rows
         val paneW = (if (rows) widthPx else widthPx / 2).coerceAtLeast(8)
         val paneH = (if (rows) heightPx / 2 else heightPx).coerceAtLeast(8)
-        paint(views, R.id.leftBg, color(store.leftColor, store.transparency, leftColors), paneW, paneH, cards)
-        paint(views, R.id.rightBg, color(store.rightColor, store.transparency, rightColors), paneW, paneH, cards)
+        paint(views, R.id.leftBg, color(store.leftColor, store.transparency, leftColors), paneW, paneH, cards, variants)
+        paint(views, R.id.rightBg, color(store.rightColor, store.transparency, rightColors), paneW, paneH, cards, variants)
         side(views, store, "L", left, R.id.leftCity, R.id.leftDate, R.id.leftClock, R.id.leftOffset, R.id.leftWeather, R.id.leftIcon, R.id.leftTemp, R.id.leftCond, R.id.leftExtra)
         side(views, store, "R", right, R.id.rightCity, R.id.rightDate, R.id.rightClock, R.id.rightOffset, R.id.rightWeather, R.id.rightIcon, R.id.rightTemp, R.id.rightCond, R.id.rightExtra)
         if (cards) {
@@ -153,6 +156,32 @@ object DualUpdater {
                     val unit = android.util.TypedValue.COMPLEX_UNIT_DIP
                     views.setViewLayoutWidth(icon,minOf(room*.48f,110f),unit)
                     views.setViewLayoutHeight(icon,minOf(scale*56f,110f),unit)
+                }
+            }
+        }
+        if (!cards) {
+            // Строки и полоска: шрифты и значки растут вместе с виджетом.
+            val k = if (rows) minOf(widthDp / 320f, heightDp / 2f / 80f).coerceIn(.6f, 2f)
+                else minOf(widthDp / 320f, heightDp / 56f).coerceIn(.7f, 1.8f)
+            val dip = android.util.TypedValue.COMPLEX_UNIT_DIP
+            val sizes = if (rows) {
+                listOf(
+                    R.id.leftCity to 14f, R.id.rightCity to 14f, R.id.leftDate to 11f, R.id.rightDate to 11f,
+                    R.id.leftOffset to 11f, R.id.rightOffset to 11f, R.id.leftClock to 26f, R.id.rightClock to 26f,
+                    R.id.leftTemp to 16f, R.id.rightTemp to 16f, R.id.leftCond to 11f, R.id.rightCond to 11f,
+                    R.id.leftExtra to 10f, R.id.rightExtra to 10f,
+                )
+            } else {
+                listOf(
+                    R.id.leftCity to 11f, R.id.rightCity to 11f, R.id.leftClock to 16f, R.id.rightClock to 16f,
+                    R.id.leftTemp to 18f, R.id.rightTemp to 18f,
+                )
+            }
+            sizes.forEach { (id, size) -> views.setTextViewTextSize(id, dip, size * k) }
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                for (id in listOf(R.id.leftIcon, R.id.rightIcon)) {
+                    views.setViewLayoutWidth(id, 22f * k, dip)
+                    views.setViewLayoutHeight(id, 22f * k, dip)
                 }
             }
         }
@@ -198,7 +227,7 @@ object DualUpdater {
         views.setViewVisibility(extraId, if (extra.isEmpty()) View.GONE else View.VISIBLE)
     }
 
-    private fun cellSize(context: Context, options: android.os.Bundle): Pair<Int, Int> {
+    private fun cellSize(context: Context, options: android.os.Bundle, lowest: Int): Pair<Int, Int> {
         val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val maxW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
         val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
@@ -215,7 +244,7 @@ object DualUpdater {
             maxH <= 0 -> minH
             portrait -> maxH
             else -> minH
-        }.coerceAtLeast(110)
+        }.coerceAtLeast(lowest)
         return width to height
     }
 
@@ -278,9 +307,11 @@ object DualUpdater {
         return (base and 0x00FFFFFF) or (alpha shl 24)
     }
 
-    private fun paint(views: RemoteViews, id: Int, color: Int, width: Int, height: Int, cards:Boolean) {
-        val w = width.coerceIn(8, if(cards) 480 else 1200)
-        val h = height.coerceIn(8, if(cards) 560 else 1600)
+    private fun paint(views: RemoteViews, id: Int, color: Int, width: Int, height: Int, cards:Boolean, variants: Int) {
+        // Память виджета ограничена: делим запас пикселей между размерами, сохраняя пропорции.
+        val fit = minOf(1f, kotlin.math.sqrt(1_200_000f / variants / (width.toFloat() * height)))
+        val w = (width * fit).roundToInt().coerceAtLeast(8)
+        val h = (height * fit).roundToInt().coerceAtLeast(8)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
@@ -291,13 +322,13 @@ object DualUpdater {
                 (android.graphics.Color.blue(color)+n).coerceIn(0,255))
             paint.shader = android.graphics.LinearGradient(0f,0f,0f,h.toFloat(),shift(21),shift(-5),android.graphics.Shader.TileMode.CLAMP)
         }
-        val radius = if(cards) minOf(w,h)*.10f else minOf(h * 0.12f, 56f)
+        val radius = if(cards) minOf(w,h)*.10f else minOf(h * 0.12f, 56f * fit)
         canvas.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), radius, radius, paint)
         if (cards) {
             paint.shader = null
             paint.style = Paint.Style.STROKE
             paint.color = 0x29FFFFFF
-            paint.strokeWidth = 2f
+            paint.strokeWidth = 2f * fit.coerceAtLeast(.5f)
             canvas.drawRoundRect(1f,1f,w-1f,h-1f,radius,radius,paint)
         }
         views.setImageViewBitmap(id, bitmap)

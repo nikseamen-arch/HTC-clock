@@ -50,7 +50,7 @@ object WidgetUpdater {
         if (ids.isEmpty()) return
         ids.forEach { id ->
             val options = manager.getAppWidgetOptions(id)
-            manager.updateAppWidget(id, create(context, layout, options, id))
+            manager.updateAppWidget(id, sizedViews(options) { one, _ -> create(context, layout, one, id) })
         }
     }
 
@@ -76,7 +76,7 @@ object WidgetUpdater {
         val snapshot = snapshotFor(prefs, look)
         if (layout == R.layout.widget_minimal) {
             val views = RemoteViews(context.packageName, layout)
-            bindStyle(context, views, prefs, look, snapshot, layout, appWidgetId)
+            bindStyle(context, views, prefs, look, snapshot, layout, options, appWidgetId)
             return views
         }
         val size = sizeLayout(layout)
@@ -104,6 +104,7 @@ object WidgetUpdater {
         look: WidgetLook,
         snapshot: WeatherSnapshot?,
         layout: Int,
+        options: Bundle,
         appWidgetId: Int,
     ) {
         val day = WidgetTheme.isDay(context, look.theme)
@@ -135,7 +136,13 @@ object WidgetUpdater {
         views.setTextViewText(R.id.condition, condition)
         views.setTextViewText(R.id.range, range)
         views.setImageViewResource(R.id.weatherStill, WeatherCode.widgetIcon(snapshot?.code ?: 2, snapshot?.isDay ?: day))
-        sizeIcon(views, R.id.weatherStill, look.iconScale, 102f, 102f)
+        val (w, h) = widgetDp(context, layout, options)
+        val k = min(w / 320f, h / 150f).coerceIn(0.6f, 2.4f)
+        listOf(
+            R.id.temp to 36f, R.id.city to 14f, R.id.condition to 16f,
+            R.id.range to 13f, R.id.dateClock to 13f, R.id.clock to 34f,
+        ).forEach { (view, size) -> views.setTextViewTextSize(view, TypedValue.COMPLEX_UNIT_DIP, size * k) }
+        sizeIcon(views, R.id.weatherStill, look.iconScale, 102f * k, 102f * k)
         val pattern = if (look.use24) "HH:mm" else "hh:mm"
         views.setCharSequence(R.id.clock, "setFormat12Hour", pattern)
         views.setCharSequence(R.id.clock, "setFormat24Hour", pattern)
@@ -188,8 +195,8 @@ object WidgetUpdater {
             views.setTextViewText(R.id.range, range)
             val (w,h) = widgetDp(context, layout, options)
             val panelHeight = h * 0.30f - 4f
-            val small = (panelHeight / 4.2f).coerceIn(9f,13f)
-            views.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_DIP, minOf((panelHeight / 1.25f - small), w * .10f).coerceIn(16f,38f))
+            val small = min(panelHeight / 4.2f, w / 26f).coerceIn(9f, 24f)
+            views.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_DIP, minOf((panelHeight / 1.25f - small), w * .10f).coerceIn(16f, 80f))
             views.setTextViewTextSize(R.id.date, TypedValue.COMPLEX_UNIT_DIP, small)
             views.setTextViewTextSize(R.id.range, TypedValue.COMPLEX_UNIT_DIP, small)
             views.setTextViewTextSize(R.id.condition, TypedValue.COMPLEX_UNIT_DIP, small)
@@ -197,7 +204,11 @@ object WidgetUpdater {
             applyIconShift(context, views, layout, options, look.iconShift, look.iconScale)
         } else {
             views.setTextViewText(R.id.city, "$city · $condition")
-            sizeIcon(views, R.id.weatherStill, look.iconScale, 64f, 36f)
+            val (w, h) = widgetDp(context, layout, options)
+            val k = min(w / 320f, h / 64f).coerceIn(0.7f, 2f)
+            views.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_DIP, 22f * k)
+            views.setTextViewTextSize(R.id.city, TypedValue.COMPLEX_UNIT_DIP, 11f * k)
+            sizeIcon(views, R.id.weatherStill, look.iconScale, 64f * k, 36f * k)
         }
 
         val base = appWidgetId * 10 + when (layout) {
