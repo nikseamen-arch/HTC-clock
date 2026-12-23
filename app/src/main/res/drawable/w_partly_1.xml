@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:bottom="2dp"
+        android:drawable="@drawable/ic_w_partly"
+        android:left="5dp"
+        android:right="1dp"
+        android:top="4dp" />
+</layer-list>

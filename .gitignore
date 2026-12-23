@@ -1,0 +1,16 @@
+/.gradle/
+/.kotlin/
+/build/
+/app/build/
+/out/
+/build.log
+/certs.txt
+/local.properties
+*.apk
+*.iml
+.idea/
+
+# Ключ и пароли хранятся только в секретах GitHub
+keystore.properties
+*.jks
+*.keystore

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="1dp"
+        android:right="1dp"
+        android:top="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#59000000" />
+        </shape>
+    </item>
+    <item android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient
+                android:angle="270"
+                android:centerColor="#FFE4E7EC"
+                android:endColor="#FFA7AEB6"
+                android:startColor="#FFFFFFFF" />
+        </shape>
+    </item>
+    <item
+        android:bottom="7dp"
+        android:left="3dp"
+        android:right="3dp"
+        android:top="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="13dp" />
+            <gradient
+                android:angle="270"
+                android:centerColor="#FFF3F5F7"
+                android:endColor="#FFE4E7EC"
+                android:startColor="#FFFDFEFE" />
+        </shape>
+    </item>
+    <item
+        android:bottom="48dp"
+        android:left="6dp"
+        android:right="6dp"
+        android:top="5dp">
+        <shape android:shape="rectangle">
+            <corners
+                android:topLeftRadius="11dp"
+                android:topRightRadius="11dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="#00FFFFFF"
+                android:startColor="#CCFFFFFF" />
+        </shape>
+    </item>
+</layer-list>

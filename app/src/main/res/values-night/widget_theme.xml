@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="flip_stack_outer">#FF101114</color>
+    <color name="flip_stack_inner">#FF1A1B1E</color>
+    <color name="flip_card_top_start">#FF35363A</color>
+    <color name="flip_card_top_end">#FF2A2B2F</color>
+    <color name="flip_card_bottom_start">#FF343538</color>
+    <color name="flip_card_bottom_end">#FF2A2B2E</color>
+    <color name="flip_crease">#FF08080A</color>
+    <color name="flip_digit">#FFF2F2F4</color>
+    <color name="flip_meta">#FF9A9BA0</color>
+    <color name="flip_panel">#FF141518</color>
+    <color name="flip_panel_stroke">#33FFFFFF</color>
+    <color name="flip_weather">#FFFFFFFF</color>
+</resources>

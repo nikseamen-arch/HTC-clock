@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Часы и погода</string>
+    <string name="widget_large_label">Часы и погода 4×2</string>
+    <string name="widget_small_label">Часы и погода 4×1</string>
+    <string name="widget_desc_large">Перекидные часы на сетку 4×2</string>
+    <string name="widget_desc_small">Компактные часы и температура</string>
+    <string name="widget_wide_label">Часы и погода 5×2</string>
+    <string name="widget_desc_wide">Перекидные часы на сетку 5×2</string>
+    <string name="widget_six_label">Часы и погода 6×2</string>
+    <string name="widget_desc_six">Перекидные часы на сетку 6×2</string>
+    <string name="widget_minimal_label">Минимал 4×2</string>
+    <string name="widget_desc_minimal">Минимал на сетку 4×2</string>
+    <string name="widget_minimal_wide_label">Минимал 5×2</string>
+    <string name="widget_desc_minimal_wide">Минимал на сетку 5×2</string>
+    <string name="widget_minimal_six_label">Минимал 6×2</string>
+    <string name="widget_desc_minimal_six">Минимал на сетку 6×2</string>
+    <string name="widget_dual_halves_label">Карточки</string>
+    <string name="widget_desc_dual_halves">Два города рядом, местное время и погода</string>
+    <string name="widget_dual_cards_label">Карточки</string>
+    <string name="widget_desc_dual_cards">Две карточки с температурой и максимумом</string>
+    <string name="widget_dual_rows_label">Пара · строки</string>
+    <string name="widget_desc_dual_rows">Две строки: день и ночь разных городов</string>
+    <string name="widget_dual_strip_label">Пара · полоска</string>
+    <string name="widget_desc_dual_strip">Компактная полоска на два города</string>
+    <string name="weather">Погода</string>
+    <string name="city_placeholder">Город</string>
+    <string name="no_data">Нет данных</string>
+</resources>

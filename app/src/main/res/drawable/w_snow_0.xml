@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:bottom="8dp"
+        android:drawable="@drawable/ic_w_snow"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="0dp" />
+</layer-list>

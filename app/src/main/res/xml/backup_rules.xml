@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="sharedpref" path="flipclock.xml" />
+    <include domain="sharedpref" path="dual_widget.xml" />
+    <include domain="sharedpref" path="display370.xml" />
+    <include domain="file" path="datastore/flipclock_cities.preferences_pb" />
+</full-backup-content>

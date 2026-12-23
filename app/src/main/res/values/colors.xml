@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#FF0C1216</color>
+    <color name="digit">#FFF4F7F8</color>
+    <color name="digit_dim">#FF5C636A</color>
+    <color name="text_soft">#F2FFFFFF</color>
+    <color name="card_digit">#FF17191C</color>
+    <color name="glass_text">#FFFFFFFF</color>
+    <color name="launcher_bg">#FF102028</color>
+    <color name="launcher_fg_empty">#00000000</color>
+</resources>

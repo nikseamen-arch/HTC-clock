@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity
+            android:name=".ui.WidgetCheckActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ui.SizeProbeActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ui.MapProbeActivity"
+            android:exported="true" />
+        <activity
+            android:name=".ui.TapLaunchActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>

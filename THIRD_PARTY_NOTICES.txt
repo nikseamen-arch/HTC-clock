@@ -1,0 +1,4 @@
+Bebas Neue
+Copyright (c) 2010, Ryoichi Tsunekawa
+Licensed under the SIL Open Font License, Version 1.1.
+https://scripts.sil.org/OFL

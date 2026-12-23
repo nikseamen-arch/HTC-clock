@@ -1,0 +1,5 @@
+Bebas Neue
+Copyright (c) 2010 by Dharma Type / Ryoichi Tsunekawa.
+Licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
+The font file is app/src/main/res/font/bebas_neue.ttf.
