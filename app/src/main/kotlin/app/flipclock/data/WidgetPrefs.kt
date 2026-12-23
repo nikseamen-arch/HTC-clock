@@ -124,6 +124,13 @@ class WidgetPrefs(context: Context) {
             prefs.edit().putString(KEY_THEME, next).commit()
         }
 
+    /** Стиль перекидных часов: classic, frost, smoked, graphite. */
+    var skin: String
+        get() = WidgetTheme.skin(prefs.getString(KEY_SKIN, null))
+        set(value) {
+            prefs.edit().putString(KEY_SKIN, WidgetTheme.skin(value)).commit()
+        }
+
     var iconScale: Int
         get() = prefs.getInt(KEY_SCALE, 100).coerceIn(100, 200)
         set(value) {
@@ -266,6 +273,7 @@ class WidgetPrefs(context: Context) {
             weatherTap = tapAction(TapZones.WEATHER),
             weatherAbove = weatherAbove,
             panelBelow = panelBelow,
+            skin = skin,
         )
     }
 
@@ -323,6 +331,7 @@ class WidgetPrefs(context: Context) {
         celsius = look.celsius
         weatherAbove = look.weatherAbove
         panelBelow = look.panelBelow
+        skin = look.skin
         setTapAction(TapZones.HOUR, look.hourTap)
         setTapAction(TapZones.MINUTE, look.minuteTap)
         setTapAction(TapZones.WEATHER, look.weatherTap)
@@ -352,6 +361,7 @@ class WidgetPrefs(context: Context) {
                 weatherTap = obj.optText("weather"),
                 weatherAbove = obj.optBoolean("wxUp", true),
                 panelBelow = obj.optBoolean("panelDown", true),
+                skin = WidgetTheme.skin(obj.optString("skin")),
             )
         }.getOrNull()
     }
@@ -388,6 +398,7 @@ class WidgetPrefs(context: Context) {
         private const val KEY_SNAP = "snap"
         private const val KEY_FOLLOW = "follow_location"
         private const val KEY_THEME = "widget_theme"
+        private const val KEY_SKIN = "widget_skin"
         private const val KEY_SCALE = "icon_scale"
         private const val KEY_WIFI = "wifi_only"
         private const val KEY_SHIFT = "icon_shift"
@@ -430,6 +441,7 @@ data class WidgetLook(
     val weatherTap: String?,
     val weatherAbove: Boolean,
     val panelBelow: Boolean,
+    val skin: String = WidgetTheme.CLASSIC,
 ) {
     fun tap(zone: String): String? = when (zone) {
         TapZones.HOUR -> hourTap
@@ -453,5 +465,6 @@ data class WidgetLook(
         .put("weather", weatherTap ?: JSONObject.NULL)
         .put("wxUp", weatherAbove)
         .put("panelDown", panelBelow)
+        .put("skin", skin)
         .toString()
 }

@@ -47,6 +47,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     var celsius by mutableStateOf(repository.prefs.celsius)
     var bgAlpha by mutableIntStateOf(repository.prefs.bgAlpha)
     var theme by mutableStateOf(repository.prefs.theme)
+    var skin by mutableStateOf(repository.prefs.skin)
     var iconScale by mutableIntStateOf(repository.prefs.iconScale)
     var iconShift by mutableIntStateOf(repository.prefs.iconShift)
     var intervalMinutes by mutableIntStateOf(repository.prefs.intervalMinutes)
@@ -283,6 +284,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         commit()
     }
 
+    fun chooseSkin(value: String) {
+        skin = WidgetTheme.skin(value)
+        commit()
+    }
+
     fun chooseScale(percent: Int) {
         iconScale = percent.coerceIn(100, 200)
         commit()
@@ -369,6 +375,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun show(look: WidgetLook) {
         theme = look.theme
+        skin = look.skin
         iconScale = look.iconScale
         iconShift = look.iconShift
         bgAlpha = look.bgAlpha
@@ -405,6 +412,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             weatherTap = weatherTap,
             weatherAbove = weatherAbove,
             panelBelow = panelBelow,
+            skin = skin,
         )
     }
 

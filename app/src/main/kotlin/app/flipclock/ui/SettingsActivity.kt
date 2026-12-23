@@ -338,10 +338,18 @@ private fun LookTab(
     onTemplate: (String) -> Unit,
 ) {
     SettingsCard {
-        Text("Тема виджета", color = Muted, fontSize = 13.sp)
-        ThemePicker(model.theme) { model.chooseTheme(it) }
-        Spacer(Modifier.height(8.dp))
-        Text("Стиль часов", color = Muted, fontSize = 13.sp)
+        if (template != "minimal") {
+            Text("Стиль виджета", color = Muted, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            SkinPicker(model.skin) { model.chooseSkin(it) }
+            Spacer(Modifier.height(8.dp))
+        }
+        if (template == "minimal" || model.skin == WidgetTheme.CLASSIC) {
+            Text("Тема виджета", color = Muted, fontSize = 13.sp)
+            ThemePicker(model.theme) { model.chooseTheme(it) }
+            Spacer(Modifier.height(8.dp))
+        }
+        Text("Вид часов", color = Muted, fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("flip" to "Флип", "minimal" to "Минимал").forEach { (value, label) ->
@@ -394,6 +402,54 @@ private fun LookTab(
         }
     }
 }
+
+@Composable
+private fun SkinPicker(selected: String, onPick: (String) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            Triple(WidgetTheme.CLASSIC, "Классика", Color(0xFF2E2F33) to Color(0xFFF2F2F4)),
+            Triple(WidgetTheme.FROST, "Frost", Color(0xFFE9ECF0) to Color(0xFF15171A)),
+            Triple(WidgetTheme.SMOKED, "Smoked", Color(0x99959BA2) to Color.White),
+            Triple(WidgetTheme.GRAPHITE, "Graphite", Color(0x993A3E45) to Color.White),
+        ).forEach { (value, label, colors) ->
+            val (card, digit) = colors
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(
+                        if (selected == value) 2.dp else 1.dp,
+                        if (selected == value) Accent else Field,
+                        RoundedCornerShape(12.dp),
+                    )
+                    .clickable { onPick(value) }
+                    .background(skinWallpaper)
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    listOf("16", "49").forEach { number ->
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(34.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(card),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(number, color = digit, fontSize = 16.sp, fontWeight = FontWeight.Light) }
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(label, color = Color.White, fontSize = 11.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** Цветная подложка, чтобы прозрачность стекла была видна в настройках. */
+private val skinWallpaper = Brush.linearGradient(
+    listOf(Color(0xFF14161C), Color(0xFF8A1F24), Color(0xFF2A3A24)),
+)
 
 @Composable
 private fun CityTab(
@@ -783,14 +839,22 @@ private fun WidgetPreview(
     val scale = model.iconScale
     val alpha = model.bgAlpha
     val theme = model.theme
+    val skin = model.skin
     val city = model.city
     val snapshot = model.snapshot
     val use24 = model.use24
-    val refresh = listOf(model.iconShift, model.celsius, scale, alpha, theme, city, snapshot?.updatedAtEpochMs, use24)
+    val refresh = listOf(model.iconShift, model.celsius, scale, alpha, theme, skin, city, snapshot?.updatedAtEpochMs, use24)
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .height(heightDp.dp),
+            .height(heightDp.dp)
+            .then(
+                if (template != "minimal" && skin != WidgetTheme.CLASSIC) {
+                    Modifier.clip(RoundedCornerShape(16.dp)).background(skinWallpaper)
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         val widthDp = maxWidth.value.toInt().coerceAtLeast(250)
         AndroidView(

@@ -80,7 +80,7 @@ object WidgetUpdater {
             return views
         }
         val size = sizeLayout(layout)
-        val views = RemoteViews(context.packageName, WidgetTheme.visual(size, look.theme))
+        val views = RemoteViews(context.packageName, WidgetTheme.visual(size, look.theme, look.skin))
         bind(context, views, prefs, look, snapshot, size, options, appWidgetId)
         return views
     }
@@ -177,7 +177,12 @@ object WidgetUpdater {
         val temp = snapshot?.let { formatTemp(it.tempC, look.celsius) } ?: "—°"
         val code = snapshot?.code ?: 2
         val icon = WeatherCode.widgetIcon(code, snapshot?.isDay ?: true)
-        views.setInt(R.id.panel, "setImageAlpha", look.bgAlpha.coerceIn(0, 255))
+        if (look.skin == WidgetTheme.CLASSIC) {
+            views.setInt(R.id.panel, "setImageAlpha", look.bgAlpha.coerceIn(0, 255))
+        } else {
+            val glass = WidgetTheme.glassAlpha(look.skin, look.bgAlpha)
+            listOf(R.id.panel, R.id.cardHour, R.id.cardMinute).forEach { views.setInt(it, "setImageAlpha", glass) }
+        }
         views.setTextViewText(R.id.temp, temp)
         views.setImageViewResource(R.id.weatherStill, icon)
         views.setContentDescription(R.id.weatherStill, condition)
@@ -199,15 +204,18 @@ object WidgetUpdater {
             views.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_DIP, minOf((panelHeight / 1.25f - small), w * .10f).coerceIn(16f, 80f))
             views.setTextViewTextSize(R.id.date, TypedValue.COMPLEX_UNIT_DIP, small)
             views.setTextViewTextSize(R.id.range, TypedValue.COMPLEX_UNIT_DIP, small)
-            views.setTextViewTextSize(R.id.condition, TypedValue.COMPLEX_UNIT_DIP, small)
-            views.setTextViewTextSize(R.id.city, TypedValue.COMPLEX_UNIT_DIP, small + 2f)
+            // Длинные подписи не обрезаем, а уменьшаем под ширину левой колонки (52% панели).
+            val column = (w - 20f) * 0.52f
+            views.setTextViewTextSize(R.id.condition, TypedValue.COMPLEX_UNIT_DIP, fitDp(condition, column, small))
+            views.setTextViewTextSize(R.id.city, TypedValue.COMPLEX_UNIT_DIP, fitDp(city, column, small + 2f, bold = true))
             applyIconShift(context, views, layout, options, look.iconShift, look.iconScale)
         } else {
             views.setTextViewText(R.id.city, "$city · $condition")
             val (w, h) = widgetDp(context, layout, options)
             val k = min(w / 320f, h / 64f).coerceIn(0.7f, 2f)
             views.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_DIP, 22f * k)
-            views.setTextViewTextSize(R.id.city, TypedValue.COMPLEX_UNIT_DIP, 11f * k)
+            val room = (w - 14f) / 2.35f - 8f - 64f * k * look.iconScale.coerceIn(100, 200) / 100f - 6f
+            views.setTextViewTextSize(R.id.city, TypedValue.COMPLEX_UNIT_DIP, fitDp("$city · $condition", room, 11f * k))
             sizeIcon(views, R.id.weatherStill, look.iconScale, 64f * k, 36f * k)
         }
 
@@ -224,6 +232,16 @@ object WidgetUpdater {
             bindTap(context, views, R.id.minuteHit, TapZones.MINUTE, base * 10 + 5, look.tap(TapZones.MINUTE))
             bindTap(context, views, R.id.weatherHit, TapZones.WEATHER, base * 10 + 6, look.tap(TapZones.WEATHER))
         }
+    }
+
+    /** Размер шрифта, при котором строка помещается в отведённую ширину. */
+    internal fun fitDp(text: String, available: Float, preferred: Float, bold: Boolean = false): Float {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 100f
+            if (bold) typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        }
+        val width = paint.measureText(text).coerceAtLeast(1f)
+        return min(preferred, available * 96f / width).coerceAtLeast(8f)
     }
 
     private fun blend(from: Int, to: Int, amount: Float): Int {
