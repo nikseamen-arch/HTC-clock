@@ -29,6 +29,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FlipClock">
 
+        <!-- Погода для своего лаунчера; вызывающий проверяется в коде по пакету и сертификату. -->
+        <provider
+            android:name=".weather.WeatherProvider"
+            android:authorities="app.flipclock.weather"
+            android:exported="true" />
+
         <activity
             android:name=".ui.SettingsActivity"
             android:exported="true"
