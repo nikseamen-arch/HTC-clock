@@ -1,5 +1,6 @@
 package app.flipclock.data
 
+import app.flipclock.widget.PanelSize
 import android.content.Context
 import app.flipclock.weather.Place
 import app.flipclock.weather.WeatherSnapshot
