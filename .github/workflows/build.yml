@@ -114,6 +114,12 @@ jobs:
           name: FlipClock-${{ steps.apk.outputs.version }}
           path: out/*.apk
 
+      - uses: actions/upload-artifact@v7
+        if: steps.key.outputs.task == 'assembleRelease'
+        with:
+          name: mapping-${{ steps.apk.outputs.version }}
+          path: app/build/outputs/mapping/release/mapping.txt
+
       - name: Релиз
         if: inputs.release && steps.key.outputs.task == 'assembleRelease'
         env:

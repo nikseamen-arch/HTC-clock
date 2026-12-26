@@ -1,1 +1,3 @@
-# Release is not minified. Rules kept so the build file reference stays valid.
+# Номера строк нужны, чтобы читать отчёты о сбоях вместе с mapping.txt.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
