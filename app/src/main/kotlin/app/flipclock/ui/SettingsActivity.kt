@@ -144,6 +144,12 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Будильник и звук могли измениться, пока программа была свёрнута.
+        model.resumes++
+    }
+
     private fun finishConfigure() {
         if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             setResult(
@@ -398,7 +404,9 @@ private fun LookTab(
             PercentSlider("Размер текста на панели", model.panelText, size.TEXT_MIN, size.TEXT_MAX) { model.choosePanelText(it) }
         }
         if (template != "minimal") {
-            Text(app.flipclock.widget.Indicators.report(LocalContext.current), color = Muted, fontSize = 12.sp)
+            val context = LocalContext.current
+            val report = remember(model.resumes) { app.flipclock.widget.Indicators.report(context) }
+            Text(report, color = Muted, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
         }
         Text("Формат", color = Muted, fontSize = 13.sp)
@@ -866,7 +874,7 @@ private fun WidgetPreview(
     val city = model.city
     val snapshot = model.snapshot
     val use24 = model.use24
-    val refresh = listOf(model.iconShift, model.celsius, scale, alpha, theme, skin, city, snapshot?.updatedAtEpochMs, use24, model.panelHeight, model.panelText)
+    val refresh = listOf(model.iconShift, model.celsius, scale, alpha, theme, skin, city, snapshot?.updatedAtEpochMs, use24, model.panelHeight, model.panelText, model.resumes)
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()

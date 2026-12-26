@@ -48,6 +48,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     var bgAlpha by mutableIntStateOf(repository.prefs.bgAlpha)
     var panelHeight by mutableIntStateOf(repository.prefs.panelHeight)
     var panelText by mutableIntStateOf(repository.prefs.panelText)
+    var resumes by mutableIntStateOf(0)
     var theme by mutableStateOf(repository.prefs.theme)
     var skin by mutableStateOf(repository.prefs.skin)
     var iconScale by mutableIntStateOf(repository.prefs.iconScale)
