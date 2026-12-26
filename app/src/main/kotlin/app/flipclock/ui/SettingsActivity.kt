@@ -397,6 +397,10 @@ private fun LookTab(
             PercentSlider("Высота нижней панели", model.panelHeight, size.HEIGHT_MIN, size.HEIGHT_MAX) { model.choosePanelHeight(it) }
             PercentSlider("Размер текста на панели", model.panelText, size.TEXT_MIN, size.TEXT_MAX) { model.choosePanelText(it) }
         }
+        if (template != "minimal") {
+            Text(app.flipclock.widget.Indicators.report(LocalContext.current), color = Muted, fontSize = 12.sp)
+            Spacer(Modifier.height(8.dp))
+        }
         Text("Формат", color = Muted, fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -67,6 +67,17 @@ internal object Indicators {
         return next.triggerTime.takeIf { clocks.any { it.activityInfo.packageName == owner } || owner in CLOCKS }
     }
 
+    /** Что Android сообщает о ближайшем будильнике: строка для настроек, чтобы видеть, почему значка нет. */
+    fun report(context: Context): String {
+        val next =
+            context.getSystemService(AlarmManager::class.java).nextAlarmClock
+                ?: return "Android не сообщает ни об одном будильнике."
+        val time = DateFormat.format("EE HH:mm", next.triggerTime)
+        val owner = next.showIntent?.creatorPackage ?: "не указано"
+        val shown = if (clockAlarm(context) != null) "на виджете показан" else "на виджете скрыт: это не приложение «Часы»"
+        return "Ближайший будильник по данным Android: $time, поставило приложение $owner, $shown."
+    }
+
     private fun tap(context: Context, views: RemoteViews, id: Int, code: Int, intent: Intent) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
