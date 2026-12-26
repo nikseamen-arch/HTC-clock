@@ -149,11 +149,11 @@ class SettingsActivity : ComponentActivity() {
         // Будильник и звук могли измениться, пока программа была свёрнута.
         model.resumes++
         // Виджет перечитывает будильники: так он обновляется и после выдачи доступа через ADB.
-        val app = applicationContext
+        val appContext = applicationContext
         kotlin.concurrent.thread {
             runCatching {
-                app.flipclock.widget.WidgetUpdater.updateAll(app)
-                if (app.flipclock.widget.hasAnyWidget(app)) app.flipclock.widget.Indicators.arm(app)
+                app.flipclock.widget.WidgetUpdater.updateAll(appContext)
+                if (app.flipclock.widget.hasAnyWidget(appContext)) app.flipclock.widget.Indicators.arm(appContext)
             }
         }
     }
