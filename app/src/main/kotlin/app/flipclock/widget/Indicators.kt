@@ -11,6 +11,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.media.AudioManager
 import android.provider.AlarmClock
 import android.provider.Settings
@@ -62,7 +63,11 @@ internal object Indicators {
      */
     private fun clockAlarm(context: Context): Long? {
         val next = context.getSystemService(AlarmManager::class.java).nextAlarmClock ?: return null
-        val owner = next.showIntent?.creatorPackage ?: return null
+        val show = next.showIntent ?: return null
+        // Настоящий будильник по нажатию открывает окно часов. Напоминания о сне Samsung и календарь
+        // тоже записаны как «будильники», но вместо окна шлют сообщение самому приложению.
+        if (Build.VERSION.SDK_INT >= 31 && !show.isActivity) return null
+        val owner = show.creatorPackage ?: return null
         val clocks = context.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SET_ALARM), 0)
         return next.triggerTime.takeIf { clocks.any { it.activityInfo.packageName == owner } || owner in CLOCKS }
     }
@@ -74,7 +79,7 @@ internal object Indicators {
                 ?: return "Android не сообщает ни об одном будильнике."
         val time = DateFormat.format("EE HH:mm", next.triggerTime)
         val owner = next.showIntent?.creatorPackage ?: "не указано"
-        val shown = if (clockAlarm(context) != null) "на виджете показан" else "на виджете скрыт: это не приложение «Часы»"
+        val shown = if (clockAlarm(context) != null) "на виджете показан" else "на виджете скрыт: это не будильник из «Часов»"
         return "Ближайший будильник по данным Android: $time, поставило приложение $owner, $shown."
     }
 
