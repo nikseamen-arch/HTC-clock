@@ -23,18 +23,22 @@ import kotlin.concurrent.thread
 /** Ближайший будильник и режим звука в верхних углах крупных часов. Разрешения не нужны. */
 internal object Indicators {
     private const val JOB = 74_010
+    private val CLOCKS = setOf("com.sec.android.app.clockpackage", "com.google.android.deskclock", "com.android.deskclock")
 
-    fun bind(context: Context, views: RemoteViews, use24: Boolean) {
-        val alarm = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
+    fun bind(context: Context, views: RemoteViews, use24: Boolean, smoked: Boolean) {
+        val alarm = clockAlarm(context)
         val label =
             alarm?.let {
                 val time = if (use24) "HH:mm" else "h:mm"
                 val soon = it - System.currentTimeMillis() < 24 * 3_600_000L
                 DateFormat.format(if (soon) time else "EE $time", it)
             } ?: ""
+        // Нет будильника в часах: ничего не видно, но нажатие по углу по-прежнему открывает будильники.
         views.setTextViewText(R.id.alarmChip, label)
-        views.setTextViewCompoundDrawablesRelative(R.id.alarmChip, R.drawable.ind_alarm, 0, 0, 0)
-        views.setTextViewTextSize(R.id.alarmChip, TypedValue.COMPLEX_UNIT_SP, 12f)
+        views.setTextViewCompoundDrawablesRelative(R.id.alarmChip, if (alarm != null) R.drawable.ind_alarm else 0, 0, 0, 0)
+        // На дымчатом стекле белое по светлому: под значками тёмная подложка.
+        views.setInt(R.id.alarmChip, "setBackgroundResource", if (smoked && alarm != null) R.drawable.ind_pill else 0)
+        views.setInt(R.id.modeChip, "setBackgroundResource", if (smoked) R.drawable.ind_pill else 0)
 
         val quiet =
             context.getSystemService(NotificationManager::class.java).currentInterruptionFilter >
@@ -53,6 +57,17 @@ internal object Indicators {
         tap(context, views, R.id.alarmChip, 1, Intent(AlarmClock.ACTION_SHOW_ALARMS))
         val modes = if (quiet) "android.settings.ZEN_MODE_SETTINGS" else Settings.ACTION_SOUND_SETTINGS
         tap(context, views, R.id.modeChip, if (quiet) 2 else 3, Intent(modes))
+    }
+
+    /**
+     * Время будильника из приложения часов. Android отдаёт только ближайший «будильник», а ставить такие могут и другие
+     * программы: их записи не показываются.
+     */
+    private fun clockAlarm(context: Context): Long? {
+        val next = context.getSystemService(AlarmManager::class.java).nextAlarmClock ?: return null
+        val owner = next.showIntent?.creatorPackage ?: return null
+        val clocks = context.packageManager.queryIntentActivities(Intent(AlarmClock.ACTION_SET_ALARM), 0)
+        return next.triggerTime.takeIf { clocks.any { it.activityInfo.packageName == owner } || owner in CLOCKS }
     }
 
     private fun tap(context: Context, views: RemoteViews, id: Int, code: Int, intent: Intent) {

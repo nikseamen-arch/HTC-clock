@@ -12,4 +12,5 @@
     <color name="flip_panel">#FF141518</color>
     <color name="flip_panel_stroke">#33FFFFFF</color>
     <color name="flip_weather">#FFFFFFFF</color>
+    <color name="ind_ink">#FFD8D9DE</color>
 </resources>
