@@ -15,6 +15,7 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         runCatching { WidgetUpdater.update(context, appWidgetManager, appWidgetIds, layout) }
+        runCatching { Indicators.arm(context) }
         runCatching {
             WeatherScheduler.ensure(context)
             WeatherScheduler.arm(context)

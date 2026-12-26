@@ -205,5 +205,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_dual_strip" />
         </receiver>
+        <service
+            android:name=".widget.IndicatorJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name=".widget.AlarmChangedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

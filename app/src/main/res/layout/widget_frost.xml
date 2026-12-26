@@ -253,4 +253,29 @@
     </FrameLayout>
 
     <include layout="@layout/widget_tap_overlay" />
+    <!-- Будильник и режим звука: поверх зон нажатия карточек. -->
+    <TextView
+        android:id="@+id/alarmChip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:drawablePadding="4dp"
+        android:drawableTint="#FF4A4F57"
+        android:gravity="center_vertical"
+        android:includeFontPadding="false"
+        android:minWidth="64dp"
+        android:padding="8dp"
+        android:textColor="#FF4A4F57"
+        android:textSize="12sp" />
+
+    <ImageView
+        android:id="@+id/modeChip"
+        android:layout_width="48dp"
+        android:layout_height="34dp"
+        android:layout_gravity="top|end"
+        android:contentDescription="Режим звука"
+        android:padding="8dp"
+        android:scaleType="fitEnd"
+        android:tint="#FF4A4F57" />
+
 </FrameLayout>
