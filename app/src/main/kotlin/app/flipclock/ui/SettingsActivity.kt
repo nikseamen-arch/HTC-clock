@@ -148,6 +148,14 @@ class SettingsActivity : ComponentActivity() {
         super.onResume()
         // Будильник и звук могли измениться, пока программа была свёрнута.
         model.resumes++
+        // Виджет перечитывает будильники: так он обновляется и после выдачи доступа через ADB.
+        val app = applicationContext
+        kotlin.concurrent.thread {
+            runCatching {
+                app.flipclock.widget.WidgetUpdater.updateAll(app)
+                if (app.flipclock.widget.hasAnyWidget(app)) app.flipclock.widget.Indicators.arm(app)
+            }
+        }
     }
 
     private fun finishConfigure() {
@@ -405,7 +413,12 @@ private fun LookTab(
         }
         if (template != "minimal") {
             val context = LocalContext.current
-            val report = remember(model.resumes) { app.flipclock.widget.Indicators.report(context) }
+            // Чтение полного списка будильников занимает время: не на главном потоке.
+            val report by androidx.compose.runtime.produceState("", model.resumes) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    app.flipclock.widget.Indicators.report(context)
+                }
+            }
             Text(report, color = Muted, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
         }
