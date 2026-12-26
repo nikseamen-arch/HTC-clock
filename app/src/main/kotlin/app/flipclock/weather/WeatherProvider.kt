@@ -43,6 +43,8 @@ class WeatherProvider : ContentProvider() {
         answer.putInt("code", hour?.code ?: snapshot.code)
         answer.putBoolean("day", hour?.isDay ?: snapshot.isDay)
         answer.putString("city", snapshot.city)
+        answer.putFloat("wind", snapshot.windMs.toFloat())
+        answer.putInt("wdir", snapshot.windDeg)
         answer.putLong("at", snapshot.updatedAtEpochMs)
         return answer
     }
