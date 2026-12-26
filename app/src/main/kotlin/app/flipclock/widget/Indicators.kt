@@ -25,7 +25,7 @@ internal object Indicators {
     private const val JOB = 74_010
     private val CLOCKS = setOf("com.sec.android.app.clockpackage", "com.google.android.deskclock", "com.android.deskclock")
 
-    fun bind(context: Context, views: RemoteViews, use24: Boolean, smoked: Boolean) {
+    fun bind(context: Context, views: RemoteViews, use24: Boolean) {
         val alarm = clockAlarm(context)
         val label =
             alarm?.let {
@@ -36,9 +36,6 @@ internal object Indicators {
         // Нет будильника в часах: ничего не видно, но нажатие по углу по-прежнему открывает будильники.
         views.setTextViewText(R.id.alarmChip, label)
         views.setTextViewCompoundDrawablesRelative(R.id.alarmChip, if (alarm != null) R.drawable.ind_alarm else 0, 0, 0, 0)
-        // На дымчатом стекле белое по светлому: под значками тёмная подложка.
-        views.setInt(R.id.alarmChip, "setBackgroundResource", if (smoked && alarm != null) R.drawable.ind_pill else 0)
-        views.setInt(R.id.modeChip, "setBackgroundResource", if (smoked) R.drawable.ind_pill else 0)
 
         val quiet =
             context.getSystemService(NotificationManager::class.java).currentInterruptionFilter >

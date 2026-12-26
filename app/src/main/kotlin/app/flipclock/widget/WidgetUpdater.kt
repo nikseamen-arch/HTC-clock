@@ -228,7 +228,7 @@ object WidgetUpdater {
         bindTap(context, views, R.id.minuteTap, TapZones.MINUTE, base * 10 + 2, look.tap(TapZones.MINUTE))
         bindTap(context, views, R.id.weatherBlock, TapZones.WEATHER, base * 10 + 3, look.tap(TapZones.WEATHER))
         if (large) {
-            Indicators.bind(context, views, look.use24, look.skin == WidgetTheme.SMOKED)
+            Indicators.bind(context, views, look.use24)
             bindTap(context, views, R.id.hourHit, TapZones.HOUR, base * 10 + 4, look.tap(TapZones.HOUR))
             bindTap(context, views, R.id.minuteHit, TapZones.MINUTE, base * 10 + 5, look.tap(TapZones.MINUTE))
             bindTap(context, views, R.id.weatherHit, TapZones.WEATHER, base * 10 + 6, look.tap(TapZones.WEATHER))

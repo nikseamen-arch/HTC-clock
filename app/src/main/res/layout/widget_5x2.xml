@@ -290,23 +290,22 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top|start"
         android:drawablePadding="4dp"
-        android:drawableTint="@color/ind_ink"
+        android:drawableTint="#6E6E73"
         android:gravity="center_vertical"
         android:includeFontPadding="false"
         android:minWidth="64dp"
         android:padding="8dp"
-        android:textColor="@color/ind_ink"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textColor="#6E6E73"
+        android:textSize="12sp" />
 
     <ImageView
         android:id="@+id/modeChip"
-        android:layout_width="52dp"
-        android:layout_height="38dp"
+        android:layout_width="48dp"
+        android:layout_height="34dp"
         android:layout_gravity="top|end"
         android:contentDescription="Режим звука"
         android:padding="8dp"
-        android:scaleType="fitCenter"
-        android:tint="@color/ind_ink" />
+        android:scaleType="fitEnd"
+        android:tint="#6E6E73" />
 
 </FrameLayout>
