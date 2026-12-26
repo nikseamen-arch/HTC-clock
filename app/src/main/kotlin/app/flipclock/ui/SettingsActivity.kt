@@ -392,6 +392,11 @@ private fun LookTab(
                 inactiveTrackColor = Field,
             ),
         )
+        if (template != "minimal") {
+            val size = app.flipclock.widget.PanelSize
+            PercentSlider("Высота нижней панели", model.panelHeight, size.HEIGHT_MIN, size.HEIGHT_MAX) { model.choosePanelHeight(it) }
+            PercentSlider("Размер текста на панели", model.panelText, size.TEXT_MIN, size.TEXT_MAX) { model.choosePanelText(it) }
+        }
         Text("Формат", color = Muted, fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -830,6 +835,20 @@ private fun NavGlyph(index: Int, color: Color) {
 }
 
 @Composable
+private fun PercentSlider(label: String, value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text("$value%", color = Muted, fontSize = 13.sp)
+    }
+    Slider(
+        value = value.toFloat(),
+        onValueChange = { onChange((it / 5f).roundToInt() * 5) },
+        valueRange = min.toFloat()..max.toFloat(),
+        colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Accent, inactiveTrackColor = Field),
+    )
+}
+
+@Composable
 private fun WidgetPreview(
     model: SettingsViewModel,
     template: String,
@@ -843,7 +862,7 @@ private fun WidgetPreview(
     val city = model.city
     val snapshot = model.snapshot
     val use24 = model.use24
-    val refresh = listOf(model.iconShift, model.celsius, scale, alpha, theme, skin, city, snapshot?.updatedAtEpochMs, use24)
+    val refresh = listOf(model.iconShift, model.celsius, scale, alpha, theme, skin, city, snapshot?.updatedAtEpochMs, use24, model.panelHeight, model.panelText)
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()

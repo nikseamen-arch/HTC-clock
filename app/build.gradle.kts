@@ -32,8 +32,8 @@ android {
         applicationId = "app.flipclock"
         minSdk = 26
         targetSdk = 36
-        versionCode = 103
-        versionName = "3.82"
+        versionCode = 104
+        versionName = "3.83"
     }
 
     buildTypes {

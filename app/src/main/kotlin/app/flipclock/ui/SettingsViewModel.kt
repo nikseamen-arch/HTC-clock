@@ -46,6 +46,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     var use24 by mutableStateOf(repository.prefs.use24)
     var celsius by mutableStateOf(repository.prefs.celsius)
     var bgAlpha by mutableIntStateOf(repository.prefs.bgAlpha)
+    var panelHeight by mutableIntStateOf(repository.prefs.panelHeight)
+    var panelText by mutableIntStateOf(repository.prefs.panelText)
     var theme by mutableStateOf(repository.prefs.theme)
     var skin by mutableStateOf(repository.prefs.skin)
     var iconScale by mutableIntStateOf(repository.prefs.iconScale)
@@ -294,6 +296,18 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         commit()
     }
 
+    fun choosePanelHeight(percent: Int) {
+        if (percent == panelHeight) return
+        panelHeight = percent
+        commit()
+    }
+
+    fun choosePanelText(percent: Int) {
+        if (percent == panelText) return
+        panelText = percent
+        commit()
+    }
+
     fun moveIcon(next: Int) {
         if (next == iconShift) return
         iconShift = next
@@ -379,6 +393,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         iconScale = look.iconScale
         iconShift = look.iconShift
         bgAlpha = look.bgAlpha
+        panelHeight = look.panelHeight
+        panelText = look.panelText
         use24 = look.use24
         celsius = look.celsius
         widgetCityId = look.cityId
@@ -401,6 +417,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             iconScale = iconScale,
             iconShift = iconShift,
             bgAlpha = bgAlpha,
+            panelHeight = panelHeight,
+            panelText = panelText,
             use24 = use24,
             celsius = celsius,
             cityId = widgetCityId,

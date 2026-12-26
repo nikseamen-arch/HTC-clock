@@ -137,6 +137,20 @@ class WidgetPrefs(context: Context) {
             prefs.edit().putInt(KEY_SCALE, value.coerceIn(100, 200)).commit()
         }
 
+    /** Высота нижней панели, % от обычной. */
+    var panelHeight: Int
+        get() = prefs.getInt("panel_height", 100).coerceIn(PanelSize.HEIGHT_MIN, PanelSize.HEIGHT_MAX)
+        set(value) {
+            prefs.edit().putInt("panel_height", value).commit()
+        }
+
+    /** Размер текста на нижней панели, % от обычного. */
+    var panelText: Int
+        get() = prefs.getInt("panel_text", 100).coerceIn(PanelSize.TEXT_MIN, PanelSize.TEXT_MAX)
+        set(value) {
+            prefs.edit().putInt("panel_text", value).commit()
+        }
+
     var wifiOnly: Boolean
         get() = prefs.getBoolean(KEY_WIFI, false)
         set(value) {
@@ -274,6 +288,8 @@ class WidgetPrefs(context: Context) {
             weatherAbove = weatherAbove,
             panelBelow = panelBelow,
             skin = skin,
+            panelHeight = panelHeight,
+            panelText = panelText,
         )
     }
 
@@ -332,6 +348,8 @@ class WidgetPrefs(context: Context) {
         weatherAbove = look.weatherAbove
         panelBelow = look.panelBelow
         skin = look.skin
+        panelHeight = look.panelHeight
+        panelText = look.panelText
         setTapAction(TapZones.HOUR, look.hourTap)
         setTapAction(TapZones.MINUTE, look.minuteTap)
         setTapAction(TapZones.WEATHER, look.weatherTap)
@@ -362,6 +380,8 @@ class WidgetPrefs(context: Context) {
                 weatherAbove = obj.optBoolean("wxUp", true),
                 panelBelow = obj.optBoolean("panelDown", true),
                 skin = WidgetTheme.skin(obj.optString("skin")),
+                panelHeight = obj.optInt("ph", 100),
+                panelText = obj.optInt("pt", 100),
             )
         }.getOrNull()
     }
@@ -442,6 +462,8 @@ data class WidgetLook(
     val weatherAbove: Boolean,
     val panelBelow: Boolean,
     val skin: String = WidgetTheme.CLASSIC,
+    val panelHeight: Int = 100,
+    val panelText: Int = 100,
 ) {
     fun tap(zone: String): String? = when (zone) {
         TapZones.HOUR -> hourTap
@@ -466,5 +488,7 @@ data class WidgetLook(
         .put("wxUp", weatherAbove)
         .put("panelDown", panelBelow)
         .put("skin", skin)
+        .put("ph", panelHeight)
+        .put("pt", panelText)
         .toString()
 }

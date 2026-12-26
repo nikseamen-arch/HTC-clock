@@ -164,7 +164,8 @@ object WidgetUpdater {
         appWidgetId: Int,
     ) {
         val large = layout != R.layout.widget_4x1
-        applyDigitSize(context, views, layout, options)
+        applyDigitSize(context, views, layout, options, look.panelHeight)
+        if (large) applyPanelHeight(context, views, layout, options, look.panelHeight)
         val hourPattern = if (look.use24) "HH" else "hh"
         views.setCharSequence(R.id.hour, "setFormat12Hour", hourPattern)
         views.setCharSequence(R.id.hour, "setFormat24Hour", hourPattern)
@@ -199,9 +200,14 @@ object WidgetUpdater {
             }
             views.setTextViewText(R.id.range, range)
             val (w,h) = widgetDp(context, layout, options)
-            val panelHeight = h * 0.30f - 4f
-            val small = min(panelHeight / 4.2f, w / 26f).coerceIn(9f, 24f)
-            views.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_DIP, minOf((panelHeight / 1.25f - small), w * .10f).coerceIn(16f, 80f))
+            val panelHeight = (if (Build.VERSION.SDK_INT >= 31) PanelSize.split(h, look.panelHeight).panel else h * 0.30f) - 4f
+            val base = min(panelHeight / 4.2f, w / 26f).coerceIn(9f, 24f)
+            val textScale = look.panelText / 100f
+            // Крупный текст ограничен высотой панели, чтобы три строки не обрезались.
+            val small = min(base * textScale, (panelHeight / 3.8f).coerceAtLeast(8f))
+            val temp = (minOf(panelHeight / 1.25f - base, w * .10f) * textScale)
+                .coerceAtMost((panelHeight - small) / 1.15f).coerceIn(14f, 96f)
+            views.setTextViewTextSize(R.id.temp, TypedValue.COMPLEX_UNIT_DIP, temp)
             views.setTextViewTextSize(R.id.date, TypedValue.COMPLEX_UNIT_DIP, small)
             views.setTextViewTextSize(R.id.range, TypedValue.COMPLEX_UNIT_DIP, small)
             // Длинные подписи не обрезаем, а уменьшаем под ширину левой колонки (52% панели).
@@ -289,11 +295,24 @@ object WidgetUpdater {
         views.setOnClickPendingIntent(viewId, pending)
     }
 
-    private fun applyDigitSize(context: Context, views: RemoteViews, layout: Int, options: Bundle) {
+    private fun applyPanelHeight(context: Context, views: RemoteViews, layout: Int, options: Bundle, percent: Int) {
+        // До Android 12 высоту через RemoteViews не поменять.
+        if (Build.VERSION.SDK_INT < 31) return
+        val split = PanelSize.split(widgetDp(context, layout, options).second, percent)
+        // Значения задаются всегда, в том числе нули: лаунчер переиспользует View.
+        listOf(R.id.clockBlock, R.id.clockHit).forEach {
+            views.setViewLayoutHeight(it, split.clockBase, TypedValue.COMPLEX_UNIT_DIP)
+        }
+        listOf(R.id.panelFrame, R.id.weatherHit).forEach {
+            views.setViewLayoutHeight(it, split.panelBase, TypedValue.COMPLEX_UNIT_DIP)
+        }
+    }
+
+    private fun applyDigitSize(context: Context, views: RemoteViews, layout: Int, options: Bundle, percent: Int) {
         val large = layout != R.layout.widget_4x1
         val (widthDp, heightDp) = widgetDp(context, layout, options)
         val (cardWidth, cardHeight) = if (large) {
-            ((widthDp - 14f) / 2f).coerceAtLeast(48f) to (heightDp * 0.65f).coerceAtLeast(40f)
+            ((widthDp - 14f) / 2f).coerceAtLeast(48f) to (if (Build.VERSION.SDK_INT >= 31) PanelSize.split(heightDp, percent).clock else heightDp * 0.65f).coerceAtLeast(40f)
         } else {
             val clocks = (widthDp - 22f) * 1.35f / 2.35f
             ((clocks - 6f) / 2f).coerceAtLeast(28f) to (heightDp - 8f).coerceAtLeast(24f)
