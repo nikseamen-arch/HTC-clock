@@ -237,7 +237,9 @@ object WidgetUpdater {
             Indicators.bind(context, views, look.use24)
             bindTap(context, views, R.id.hourHit, TapZones.HOUR, base * 10 + 4, look.tap(TapZones.HOUR))
             bindTap(context, views, R.id.minuteHit, TapZones.MINUTE, base * 10 + 5, look.tap(TapZones.MINUTE))
-            bindTap(context, views, R.id.weatherHit, TapZones.WEATHER, base * 10 + 6, look.tap(TapZones.WEATHER))
+            listOf(R.id.weatherHit, R.id.gapHit, R.id.cloudHit).forEachIndexed { i, id ->
+                bindTap(context, views, id, TapZones.WEATHER, base * 10 + 6 + i, look.tap(TapZones.WEATHER))
+            }
         }
     }
 
