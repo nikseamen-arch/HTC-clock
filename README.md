@@ -19,7 +19,7 @@
 
 Загрузите в корень новый zip с исходниками **без ключа**: он заменит файлы и запустит сборку. Папка `.github` из архива не берётся. Перед каждым выпуском увеличивайте `versionCode` и `versionName` в `app/build.gradle.kts`.
 
-Чтобы получить APK в Releases: Actions → APK → Run workflow → отметьте «Опубликовать APK».
+Выпуск в Releases создаётся сам, когда в `main` попадает новый `versionName`. Описание берётся из [RELEASE.md](RELEASE.md). Непроверенную версию собирайте в другой ветке: Actions → APK → Run workflow.
 
 ## Сборка на компьютере
 

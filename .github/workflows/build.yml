@@ -120,13 +120,19 @@ jobs:
           name: mapping-${{ steps.apk.outputs.version }}
           path: app/build/outputs/mapping/release/mapping.txt
 
+      # Сам выходит при отправке в main с новым versionName. Уже выпущенная версия не заменяется.
       - name: Релиз
-        if: inputs.release && steps.key.outputs.task == 'assembleRelease'
+        if: (github.event_name == 'push' || inputs.release) && github.ref == 'refs/heads/main' && steps.key.outputs.task == 'assembleRelease'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ steps.apk.outputs.version }}" "${{ steps.apk.outputs.file }}" \
-            --target "$(git rev-parse HEAD)" --title "FlipClock ${{ steps.apk.outputs.version }}" --notes-file CHANGELOG.md
+          version="${{ steps.apk.outputs.version }}"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::notice::Версия $version уже выпущена, её APK не изменён. Для нового выпуска увеличьте versionCode и versionName."
+            exit 0
+          fi
+          gh release create "v$version" "${{ steps.apk.outputs.file }}" \
+            --target "$(git rev-parse HEAD)" --title "FlipClock $version" --notes-file RELEASE.md
 
       - name: Убрать ключ
         if: always()
