@@ -11,7 +11,7 @@ Android, Kotlin, Jetpack Compose, RemoteViews. Пакет `app.flipclock`, versi
 
 ## Подпись
 
-В репозитории ключа нет. Для GitHub Actions он хранится в секретах KEYSTORE_BASE64 и KEYSTORE_PROPERTIES (см. README.md). Для локальной сборки положить flipclock-release.jks и keystore.properties рядом с gradlew. В properties записаны storeFile, storePassword, keyAlias и keyPassword. Не выводить значения в чат и логи. Не публиковать архив и не включать секреты в обычную раздачу исходников. При отсутствии properties скрипт может выбрать debug-подпись, несовместимую с релизом. Оригинальный README-3.72.txt заменён этим документом.
+В репозитории ключа нет. Для GitHub Actions он хранится в секретах KEYSTORE_BASE64 и KEYSTORE_PROPERTIES (см. docs/BUILD.md). Для локальной сборки положить flipclock-release.jks и keystore.properties рядом с gradlew. В properties записаны storeFile, storePassword, keyAlias и keyPassword. Не выводить значения в чат и логи. Не публиковать архив и не включать секреты в обычную раздачу исходников. При отсутствии properties скрипт может выбрать debug-подпись, несовместимую с релизом. Оригинальный README-3.72.txt заменён этим документом.
 
 ## Карта кода
 
