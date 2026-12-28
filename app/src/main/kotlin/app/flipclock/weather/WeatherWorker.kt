@@ -37,7 +37,7 @@ class WeatherWorker(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): ListenableWorker.Result {
         val repository = WeatherRepository(applicationContext)
-        app.flipclock.data.CityStore(applicationContext).load()
+        val book = app.flipclock.data.CityStore(applicationContext).load()
         if (repository.prefs.followLocation) {
             repository.prefs.place()?.let { saved ->
                 if (repository.prefs.herePlace() == null) repository.prefs.saveHere(saved)
@@ -48,6 +48,12 @@ class WeatherWorker(
             if (repository.prefs.wifiOnly && !onWifi(applicationContext)) {
                 WidgetUpdater.updateAll(applicationContext)
                 return ListenableWorker.Result.success()
+            }
+            // Неудача списка городов не должна мешать погоде виджета.
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    repository.refreshCityList(book.cities, inputData.getBoolean(WeatherScheduler.KEY_FORCE, false))
+                }
             }
             if (repository.prefs.followLocation && LocationHelper.hasPermission(applicationContext)) {
                 val location = LocationHelper.await(applicationContext)
@@ -187,6 +193,12 @@ object WeatherScheduler {
                     }
             } else if (due) {
                 refreshWhenOnline(app)
+            }
+            if (online && (!prefs.wifiOnly || onWifi(app))) {
+                runCatching {
+                    val book = kotlinx.coroutines.runBlocking { CityStore(app).load() }
+                    repository.refreshCityList(book.cities, false)
+                }
             }
             WidgetUpdater.updateAll(app)
             DualUpdater.refresh(app, false)

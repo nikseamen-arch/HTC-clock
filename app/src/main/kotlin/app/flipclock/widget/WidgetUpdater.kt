@@ -20,6 +20,10 @@ import app.flipclock.data.WidgetPrefs
 import app.flipclock.weather.WeatherCode
 import app.flipclock.weather.WeatherSnapshot
 import app.flipclock.weather.formatTemp
+import app.flipclock.weather.isOutdated
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import app.flipclock.weather.isOnline
 import app.flipclock.weather.upToDate
 import java.text.SimpleDateFormat
@@ -110,7 +114,7 @@ object WidgetUpdater {
         val day = WidgetTheme.isDay(context, look.theme)
         val city = look.cityName.ifBlank { prefs.place()?.name ?: "Город" }
         val condition = conditionText(context, city != "Город" || snapshot != null, snapshot, prefs.intervalMinutes)
-        val temp = snapshot?.let { formatTemp(it.tempC, look.celsius) } ?: "—°"
+        val temp = tempText(snapshot, look.celsius, prefs.intervalMinutes)
         val today = snapshot?.days?.firstOrNull()
         val range = if (today == null) {
             "↑— / ↓—"
@@ -175,7 +179,7 @@ object WidgetUpdater {
         val city = look.cityName.ifBlank { prefs.place()?.name ?: "Город" }
         val known = snapshot != null || look.cityName.isNotBlank() || prefs.place() != null
         val condition = conditionText(context, known, snapshot, prefs.intervalMinutes)
-        val temp = snapshot?.let { formatTemp(it.tempC, look.celsius) } ?: "—°"
+        val temp = tempText(snapshot, look.celsius, prefs.intervalMinutes)
         val code = snapshot?.code ?: 2
         val icon = WeatherCode.widgetIcon(code, snapshot?.isDay ?: true)
         if (look.skin == WidgetTheme.CLASSIC) {
@@ -396,6 +400,16 @@ object WidgetUpdater {
         R.layout.widget_4x1_auto,
         -> R.layout.widget_4x1
         else -> R.layout.widget_4x2
+    }
+
+    /** Устаревшая температура серая. Цвет задаётся в самом тексте, поэтому цвета стилей не меняются. */
+    internal fun tempText(snapshot: WeatherSnapshot?, celsius: Boolean, intervalMinutes: Int): CharSequence {
+        snapshot ?: return "—°"
+        val text = formatTemp(snapshot.tempC, celsius)
+        if (!isOutdated(snapshot.updatedAtEpochMs, intervalMinutes)) return text
+        return SpannableString(text).apply {
+            setSpan(ForegroundColorSpan(0xFF9AA0A8.toInt()), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
     }
 
     private fun updatedLabel(snapshot: WeatherSnapshot?, use24: Boolean): String {

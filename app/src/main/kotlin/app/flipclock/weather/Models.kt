@@ -214,6 +214,33 @@ fun WeatherSnapshot.upToDate(nowMs: Long = System.currentTimeMillis()): WeatherS
 /** JSONObject.put бросает исключение на NaN, поэтому пропуски пишем как null. */
 private fun Double.orNull(): Any = if (isFinite()) this else JSONObject.NULL
 
+data class CityNow(
+    val tempC: Double,
+    val code: Int,
+    val isDay: Boolean,
+    val maxC: Double,
+    val minC: Double,
+    val zoneId: String,
+    val atMs: Long,
+    val latitude: Double,
+    val longitude: Double,
+) {
+    companion object {
+        fun from(snapshot: WeatherSnapshot): CityNow {
+            val today = snapshot.upToDate().days.firstOrNull()
+            return CityNow(
+                snapshot.tempC, snapshot.code, snapshot.isDay,
+                today?.maxC ?: Double.NaN, today?.minC ?: Double.NaN,
+                snapshot.zoneId, snapshot.updatedAtEpochMs, snapshot.latitude, snapshot.longitude,
+            )
+        }
+    }
+}
+
+/** Погода старше трёх часов показывается серым. При редком расписании порог на час больше интервала. */
+fun isOutdated(atMs: Long, intervalMinutes: Int, nowMs: Long = System.currentTimeMillis()): Boolean =
+    nowMs - atMs > maxOf(180, intervalMinutes + 60) * 60_000L
+
 fun formatTemp(celsius: Double, useCelsius: Boolean): String {
     if (!celsius.isFinite()) return "—°"
     val value = if (useCelsius) celsius else celsius * 9.0 / 5.0 + 32.0

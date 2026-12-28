@@ -1,10 +1,12 @@
 package app.flipclock.weather
 
 import android.content.Context
+import app.flipclock.data.CityNowStore
+import app.flipclock.data.SavedCity
 import app.flipclock.data.WidgetPrefs
 import kotlin.math.abs
 
-class WeatherRepository(context: Context) {
+class WeatherRepository(private val context: Context) {
     val prefs = WidgetPrefs(context)
     private val client = OpenMeteoClient(context)
 
@@ -35,6 +37,18 @@ class WeatherRepository(context: Context) {
         val maxAge = prefs.intervalMinutes * 60_000L
         if (age < 0L || age >= maxAge) return null
         return snapshot
+    }
+
+    /** Обновляет погоду списка городов не чаще интервала из настроек. */
+    fun refreshCityList(cities: List<SavedCity>, force: Boolean) {
+        val store = CityNowStore(context)
+        val interval = prefs.intervalMinutes * 60_000L
+        val due = cities.filter { city ->
+            val known = store.read(city.id, city.latitude, city.longitude)
+            force || known == null || System.currentTimeMillis() - known.atMs !in 0 until interval
+        }
+        if (due.isEmpty()) return
+        client.current(due.map { it.toPlace() }).forEachIndexed { index, now -> store.write(due[index].id, now) }
     }
 
     fun freshSnapshot(): WeatherSnapshot? {

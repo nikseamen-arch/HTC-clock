@@ -1,5 +1,13 @@
 package app.flipclock.ui
 
+import java.time.format.DateTimeFormatter
+import java.time.ZonedDateTime
+import java.time.ZoneId
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
+import app.flipclock.data.SavedCity
+import app.flipclock.weather.isOutdated
+import app.flipclock.weather.CityNow
 import android.app.Activity
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -17,6 +25,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -488,25 +498,63 @@ private fun CityTab(
     onHere: () -> Unit,
 ) {
     var adding by remember { mutableStateOf(false) }
+    var doomed by remember { mutableStateOf<SavedCity?>(null) }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
     val hereSelected = model.widgetCityId == app.flipclock.data.CityStore.HERE
+    LaunchedEffect(model.cities, model.resumes, model.snapshot?.updatedAtEpochMs) { model.refreshCities() }
+    // Местное время городов и серый цвет устаревшей погоды.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(15_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    // Выбранный город виджет обновляет сам, поэтому берём более свежее из двух.
+    fun latest(cached: CityNow?, selected: Boolean, latitude: Double?, longitude: Double?): CityNow? {
+        val live = model.snapshot?.takeIf {
+            selected && latitude != null && longitude != null &&
+                kotlin.math.abs(it.latitude - latitude) < 0.05 && kotlin.math.abs(it.longitude - longitude) < 0.05
+        }?.let { CityNow.from(it) }
+        return listOfNotNull(cached, live).maxByOrNull { it.atMs }
+    }
+    val here = if (hereSelected) latest(null, true, model.saved?.latitude, model.saved?.longitude) else null
+    val shown = model.cities.associate { city ->
+        city.id to latest(model.cityNow[city.id], model.widgetCityId == city.id, city.latitude, city.longitude)
+    }
+    val updated = (shown.values.filterNotNull() + listOfNotNull(here)).maxOfOrNull { it.atMs }
     SettingsCard {
-        Text("Показывать на виджете", color = Muted, fontSize = 13.sp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Показывать на виджете", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            if (updated != null) {
+                val pattern = if (model.use24) "HH:mm" else "h:mm a"
+                Text(
+                    "обновлено " + SimpleDateFormat(pattern, Locale.getDefault()).format(Date(updated)),
+                    color = Accent,
+                    fontSize = 12.sp,
+                )
+            }
+        }
         CityRow(
             title = "Моё место",
             subtitle = if (backgroundLimited) "Обновляется при открытии приложения" else "По геолокации",
             selected = hereSelected,
-            deletable = false,
+            weather = here,
+            celsius = model.celsius,
+            outdated = here != null && isOutdated(here.atMs, model.intervalMinutes, now),
             onSelect = onHere,
-            onDelete = {},
+            onLongPress = null,
         )
         model.cities.forEach { city ->
+            val weather = shown[city.id]
             CityRow(
                 title = city.name,
-                subtitle = city.country.ifBlank { " " },
+                subtitle = citySubtitle(city.country, weather, model.use24, now),
                 selected = model.widgetCityId == city.id,
-                deletable = true,
+                weather = weather,
+                celsius = model.celsius,
+                outdated = weather != null && isOutdated(weather.atMs, model.intervalMinutes, now),
                 onSelect = { model.selectSaved(city) },
-                onDelete = { model.deleteCity(city.id, onHere) },
+                onLongPress = { doomed = city },
             )
         }
         Spacer(Modifier.height(6.dp))
@@ -515,12 +563,32 @@ private fun CityTab(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .background(Field)
-                .clickable { adding = true }
+                .clickable {
+                    model.message = ""
+                    adding = true
+                }
                 .padding(vertical = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("+ Добавить город", color = Accent, fontWeight = FontWeight.Bold)
         }
+        if (model.cities.isNotEmpty()) {
+            Text("Удерживайте город, чтобы удалить", color = Muted, fontSize = 12.sp)
+        }
+    }
+    doomed?.let { city ->
+        AlertDialog(
+            onDismissRequest = { doomed = null },
+            title = { Text("Удалить город?") },
+            text = { Text(city.name) },
+            confirmButton = {
+                TextButton(onClick = {
+                    doomed = null
+                    model.deleteCity(city.id, onHere)
+                }) { Text("Удалить") }
+            },
+            dismissButton = { TextButton(onClick = { doomed = null }) { Text("Отмена") } },
+        )
     }
     if (adding) {
         AddCityDialog(
@@ -534,21 +602,37 @@ private fun CityTab(
     }
 }
 
+private fun citySubtitle(country: String, weather: CityNow?, use24: Boolean, nowMs: Long): String {
+    if (weather == null) return country.ifBlank { " " }
+    val zone = runCatching { ZoneId.of(weather.zoneId) }.getOrNull() ?: return WeatherCode.label(weather.code)
+    val pattern = DateTimeFormatter.ofPattern(if (use24) "HH:mm" else "h:mm a", Locale.getDefault())
+    val local = ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(nowMs), zone).format(pattern)
+    return WeatherCode.label(weather.code) + " · " + local
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CityRow(
     title: String,
     subtitle: String,
     selected: Boolean,
-    deletable: Boolean,
+    weather: CityNow?,
+    celsius: Boolean,
+    outdated: Boolean,
     onSelect: () -> Unit,
-    onDelete: () -> Unit,
+    onLongPress: (() -> Unit)?,
 ) {
+    val shape = RoundedCornerShape(14.dp)
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onSelect)
-                .padding(vertical = 4.dp),
+                .clip(shape)
+                .then(
+                    if (selected) Modifier.background(Accent.copy(alpha = 0.12f)).border(1.dp, Accent, shape) else Modifier,
+                )
+                .combinedClickable(onClick = onSelect, onLongClick = onLongPress)
+                .padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
@@ -558,25 +642,34 @@ private fun CityRow(
                         subtitle,
                         color = Muted,
                         style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            if (deletable) {
-                Text(
-                    "−",
-                    color = Muted,
-                    fontSize = 22.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClick = onDelete)
-                        .padding(horizontal = 10.dp, vertical = 2.dp),
+            if (weather != null) {
+                Image(
+                    painter = painterResource(WeatherCode.icon(weather.code, weather.isDay)),
+                    contentDescription = WeatherCode.label(weather.code),
+                    modifier = Modifier.size(40.dp),
                 )
+                Column(Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.End) {
+                    Text(formatTemp(weather.tempC, celsius), color = if (outdated) Muted else Digit, fontSize = 22.sp, maxLines = 1)
+                    Text(
+                        formatTemp(weather.maxC, celsius) + " / " + formatTemp(weather.minC, celsius),
+                        color = Muted,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                    )
+                }
+            } else if (onLongPress == null && !selected) {
+                Text("—", color = Muted, fontSize = 22.sp)
             }
+            // Нажатие обрабатывает вся строка, отдельной цели у кружка нет.
             RadioButton(
                 selected = selected,
-                onClick = onSelect,
+                onClick = null,
+                modifier = Modifier.padding(horizontal = 12.dp),
                 colors = RadioButtonDefaults.colors(selectedColor = Accent, unselectedColor = Muted),
             )
         }
@@ -642,6 +735,7 @@ private fun AddCityDialog(model: SettingsViewModel, onDismiss: () -> Unit) {
                     )
                 }
             }
+            if (model.message.isNotEmpty()) Text(model.message, color = Accent, fontSize = 13.sp)
             Text(
                 "Закрыть",
                 color = Muted,

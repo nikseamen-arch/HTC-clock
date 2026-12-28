@@ -19,6 +19,7 @@ Android, Kotlin, Jetpack Compose, RemoteViews. Пакет `app.flipclock`, versi
 
 - ui/SettingsActivity.kt, SettingsViewModel.kt, TapActions.kt — внешний вид, города, действия, обновление. Положение значка задаётся во вкладке «Вид».
 - widget/WidgetUpdater.kt — часы и погода. XML в app/src/main/res/layout/.
+- data/CityNowStore.kt — краткая погода списка городов: один запрос на все, не чаще интервала из настроек; isOutdated в weather/Models.kt задаёт, когда температура серая.
 - ui/PairTab.kt, widget/DualUpdater.kt, DualWidgetProvider.kt, data/DualPrefs.kt — парные виджеты. В 3.72 режимы «Карточки», «Строки», «Лента». Прежний DualHalvesProvider скрыт из выбора и сохранён для установленных экземпляров. Оба варианта карточек используют widget_dual_halves.xml. Размеры пересчитываются по ширине и высоте.
 - ui/ForecastActivity.kt, ForecastDetails.kt, SkyBackdrop.kt — прогноз, эффекты и раскладка в две колонки от 680 dp. В 3.71 закреплены кнопки закрытия и ограничена область отрисовки карты.
 - ui/RainPanel.kt, PrecipMap.kt — история радара RainViewer и отдельная почасовая вероятность осадков Open-Meteo. Не трактовать отсутствие покрытия как отсутствие дождя.

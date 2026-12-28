@@ -114,13 +114,14 @@ object DualUpdater {
         views.setOnClickPendingIntent(R.id.dualRoot, open)
         val left = store.face("L")
         val right = store.face("R")
+        val interval = app.flipclock.data.WidgetPrefs(context).intervalMinutes
         val rows = layout == R.layout.widget_dual_rows
         val paneW = (if (rows) widthPx else widthPx / 2).coerceAtLeast(8)
         val paneH = (if (rows) heightPx / 2 else heightPx).coerceAtLeast(8)
         paint(views, R.id.leftBg, color(store.leftColor, store.transparency, leftColors), paneW, paneH, cards, variants)
         paint(views, R.id.rightBg, color(store.rightColor, store.transparency, rightColors), paneW, paneH, cards, variants)
-        side(views, store, "L", left, R.id.leftCity, R.id.leftDate, R.id.leftClock, R.id.leftOffset, R.id.leftWeather, R.id.leftIcon, R.id.leftTemp, R.id.leftCond, R.id.leftExtra)
-        side(views, store, "R", right, R.id.rightCity, R.id.rightDate, R.id.rightClock, R.id.rightOffset, R.id.rightWeather, R.id.rightIcon, R.id.rightTemp, R.id.rightCond, R.id.rightExtra)
+        side(views, store, interval, "L", left, R.id.leftCity, R.id.leftDate, R.id.leftClock, R.id.leftOffset, R.id.leftWeather, R.id.leftIcon, R.id.leftTemp, R.id.leftCond, R.id.leftExtra)
+        side(views, store, interval, "R", right, R.id.rightCity, R.id.rightDate, R.id.rightClock, R.id.rightOffset, R.id.rightWeather, R.id.rightIcon, R.id.rightTemp, R.id.rightCond, R.id.rightExtra)
         if (cards) {
             for (leftSide in listOf(true,false)) {
                 val key = if (leftSide) "L" else "R"
@@ -191,6 +192,7 @@ object DualUpdater {
     private fun side(
         views: RemoteViews,
         store: DualPrefs,
+        interval: Int,
         side: String,
         face: WeatherSnapshot?,
         cityId: Int,
@@ -219,7 +221,7 @@ object DualUpdater {
         views.setViewVisibility(extraId, if (show) View.VISIBLE else View.GONE)
         if (!show || face == null) return
         views.setImageViewResource(iconId, WeatherCode.widgetIcon(face.code, face.isDay))
-        views.setTextViewText(tempId, formatTemp(face.tempC, store.celsius))
+        views.setTextViewText(tempId, WidgetUpdater.tempText(face, store.celsius, interval))
         views.setTextViewText(condId, WeatherCode.label(face.code))
         val today = face.upToDate().days.firstOrNull()
         val extra = if (today == null) "" else "↑${formatTemp(today.maxC, store.celsius)}  ↓${formatTemp(today.minC, store.celsius)}"

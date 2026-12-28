@@ -5,6 +5,7 @@ import okhttp3.CacheControl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -154,6 +155,40 @@ class OpenMeteoClient(context: android.content.Context) {
             sunsetNext = sets?.optString(1).orEmpty(),
             zoneId = json.optString("timezone"),
         )
+    }
+
+    /** Только текущая погода и максимум с минимумом: одним запросом на все города, ради экономии трафика. */
+    fun current(places: List<Place>): List<CityNow> {
+        if (places.isEmpty()) return emptyList()
+        val url = "https://api.open-meteo.com/v1/forecast".toHttpUrl().newBuilder()
+            .addQueryParameter("latitude", places.joinToString(",") { it.latitude.toString() })
+            .addQueryParameter("longitude", places.joinToString(",") { it.longitude.toString() })
+            .addQueryParameter("current", "temperature_2m,weather_code,is_day")
+            .addQueryParameter("daily", "temperature_2m_max,temperature_2m_min")
+            .addQueryParameter("timezone", "auto")
+            .addQueryParameter("forecast_days", "1")
+            .build()
+        val body = get(url.toString(), force = true).trim()
+        // Для одного города приходит объект, для нескольких — массив в том же порядке.
+        val array = if (body.startsWith("[")) JSONArray(body) else JSONArray().put(JSONObject(body))
+        if (array.length() != places.size) throw IOException("Неполный ответ")
+        val at = System.currentTimeMillis()
+        return places.mapIndexed { index, place ->
+            val json = array.getJSONObject(index)
+            val current = json.getJSONObject("current")
+            val daily = json.optJSONObject("daily")
+            CityNow(
+                tempC = current.getDouble("temperature_2m"),
+                code = current.getInt("weather_code"),
+                isDay = current.optInt("is_day", 1) == 1,
+                maxC = daily?.optJSONArray("temperature_2m_max")?.optDouble(0, Double.NaN) ?: Double.NaN,
+                minC = daily?.optJSONArray("temperature_2m_min")?.optDouble(0, Double.NaN) ?: Double.NaN,
+                zoneId = json.optString("timezone"),
+                atMs = at,
+                latitude = place.latitude,
+                longitude = place.longitude,
+            )
+        }
     }
 
     private fun hourlyIndex(hourly: JSONObject?, time: String): Int {

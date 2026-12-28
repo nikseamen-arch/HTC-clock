@@ -9,10 +9,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.flipclock.data.CityNowStore
 import app.flipclock.data.CityStore
 import app.flipclock.data.SavedCity
 import app.flipclock.data.WidgetLook
 import app.flipclock.location.LocationHelper
+import app.flipclock.weather.CityNow
 import app.flipclock.weather.Place
 import app.flipclock.weather.WeatherRepository
 import app.flipclock.weather.WeatherScheduler
@@ -40,6 +42,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     var followLocation by mutableStateOf(repository.prefs.followLocation)
     var cities by mutableStateOf<List<SavedCity>>(emptyList())
     var widgetCityId by mutableStateOf(repository.prefs.widgetCityId)
+    var cityNow by mutableStateOf<Map<String, CityNow>>(emptyMap())
+    private val cityNowStore = CityNowStore(app)
     var results by mutableStateOf<List<Place>>(emptyList())
     var message by mutableStateOf("")
     var busy by mutableStateOf(false)
@@ -93,6 +97,22 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             cities = book.cities
             widgetCityId = book.widgetCityId
             followLocation = book.widgetCityId == CityStore.HERE
+        }
+    }
+
+    /** Сначала показывает сохранённое, затем догружает то, что старше интервала. */
+    fun refreshCities() {
+        val list = cities
+        fun known() = list.mapNotNull { city ->
+            cityNowStore.read(city.id, city.latitude, city.longitude)?.let { city.id to it }
+        }.toMap()
+        viewModelScope.launch {
+            cityNow = withContext(Dispatchers.IO) { known() }
+            val fresh = withContext(Dispatchers.IO) {
+                runCatching { repository.refreshCityList(list, false) }
+                known()
+            }
+            if (cities == list) cityNow = fresh
         }
     }
 
@@ -159,6 +179,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             val added = withContext(Dispatchers.IO) { citiesStore.add(place) }
             cities = withContext(Dispatchers.IO) { citiesStore.load().cities }
             message = if (added) "Город добавлен" else "Этот город уже есть"
+            if (added) refreshCities()
             results = emptyList()
             query = ""
         }

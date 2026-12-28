@@ -44,7 +44,14 @@ class CityStore(context: Context) {
 
     suspend fun add(place: Place): Boolean {
         val book = load()
-        if (book.cities.any { same(it, place) }) return false
+        // Поиск может отдавать один город с чуть разными координатами.
+        val twice = book.cities.any {
+            same(it, place) || (
+                it.name.equals(place.name, ignoreCase = true) && it.country.equals(place.country, ignoreCase = true) &&
+                    abs(it.latitude - place.latitude) < 0.5 && abs(it.longitude - place.longitude) < 0.5
+                )
+        }
+        if (twice) return false
         val city = SavedCity(
             id = UUID.randomUUID().toString(),
             name = place.name,
@@ -61,6 +68,7 @@ class CityStore(context: Context) {
         val widget = if (book.widgetCityId == id) HERE else book.widgetCityId
         write(book.cities.filterNot { it.id == id }, widget)
         prefs.clearCitySnapshot(id)
+        CityNowStore(app).remove(id)
         return widget
     }
 
