@@ -8,8 +8,8 @@
 
     <ImageView
         android:id="@+id/lock_icon"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
         android:importantForAccessibility="no" />
 
     <TextView
@@ -20,6 +20,6 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="#FFFFFFFF"
-        android:textSize="18dp"
+        android:textSize="16dp"
         android:textStyle="bold" />
 </LinearLayout>

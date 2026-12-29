@@ -8,8 +8,8 @@
 
     <ImageView
         android:id="@+id/lock_icon"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
         android:importantForAccessibility="no"
         android:src="@drawable/lock_partly" />
 
@@ -22,6 +22,6 @@
         android:maxLines="1"
         android:text="4°"
         android:textColor="#FFFFFFFF"
-        android:textSize="18dp"
+        android:textSize="16dp"
         android:textStyle="bold" />
 </LinearLayout>
