@@ -52,6 +52,17 @@ object WeatherCode {
         }
     }
 
+    /** Одноцветные значки для экрана блокировки. */
+    fun lockIcon(code: Int, isDay: Boolean): Int = when (code) {
+        0, 1 -> if (isDay) R.drawable.lock_sun else R.drawable.lock_moon
+        2 -> if (isDay) R.drawable.lock_partly else R.drawable.lock_cloud
+        45, 48 -> R.drawable.lock_fog
+        71, 73, 75, 77, 85, 86 -> R.drawable.lock_snow
+        95, 96, 99 -> R.drawable.lock_storm
+        51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82 -> R.drawable.lock_rain
+        else -> R.drawable.lock_cloud
+    }
+
     fun widgetIcon(code: Int, isDay: Boolean): Int = when (code) {
         0, 1 -> if (isDay) R.drawable.oppo_sun else R.drawable.oppo_moon
         2 -> if (isDay) R.drawable.oppo_sun_cloud else R.drawable.oppo_cloud

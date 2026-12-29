@@ -79,7 +79,7 @@ class MinimalWidgetSixProvider : BaseWidgetProvider() {
 /** Обновление погоды общее для обычных и парных виджетов. */
 internal fun hasAnyWidget(context: Context): Boolean {
     val manager = AppWidgetManager.getInstance(context)
-    val types = widgetKinds.map { it.type } + dualProviders
+    val types = widgetKinds.map { it.type } + dualProviders + lockProviders
     return types.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
 }
 

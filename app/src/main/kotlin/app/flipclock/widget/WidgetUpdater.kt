@@ -36,6 +36,7 @@ object WidgetUpdater {
     fun updateAll(context: Context) {
         updateStyle(context, "flip")
         updateStyle(context, "minimal")
+        runCatching { LockWidget.updateAll(context) }
     }
 
     fun updateStyle(context: Context, template: String) {

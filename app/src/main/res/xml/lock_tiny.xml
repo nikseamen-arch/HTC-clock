@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0x2000 — категория экрана блокировки Samsung, в обычном Android её нет. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:description="@string/widget_lock_desc"
+    android:initialLayout="@layout/lock_tiny"
+    android:minHeight="56dp"
+    android:minWidth="56dp"
+    android:previewLayout="@layout/preview_lock_tiny"
+    android:targetCellHeight="1"
+    android:targetCellWidth="1"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="0x2000"
+    app:initialLayoutTiny="@layout/lock_tiny"
+    app:previewLayoutTiny="@layout/preview_lock_tiny"
+    app:targetHost="6"
+    app:widgetSize="1"
+    app:widgetStyle="2" />

@@ -212,6 +212,37 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_dual_strip" />
         </receiver>
+        <!-- Видны только в окне виджетов экрана блокировки One UI. -->
+        <receiver
+            android:name=".widget.LockTinyProvider"
+            android:exported="true"
+            android:label="@string/widget_lock_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lock_tiny" />
+            <meta-data
+                android:name="samsung.appwidget.monotone.info"
+                android:resource="@xml/lock_tiny_oneui" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.LockSmallProvider"
+            android:exported="true"
+            android:label="@string/widget_lock_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lock_small" />
+            <meta-data
+                android:name="samsung.appwidget.monotone.info"
+                android:resource="@xml/lock_small_oneui" />
+        </receiver>
+
         <service
             android:name=".widget.IndicatorJob"
             android:exported="false"

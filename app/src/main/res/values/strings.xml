@@ -15,6 +15,8 @@
     <string name="widget_desc_minimal_wide">Минимал на сетку 5×2</string>
     <string name="widget_minimal_six_label">Минимал 6×2</string>
     <string name="widget_desc_minimal_six">Минимал на сетку 6×2</string>
+    <string name="widget_lock_label">Погода</string>
+    <string name="widget_lock_desc">Погода города виджета на экране блокировки</string>
     <string name="widget_dual_halves_label">Карточки</string>
     <string name="widget_desc_dual_halves">Два города рядом, местное время и погода</string>
     <string name="widget_dual_cards_label">Карточки</string>
