@@ -21,6 +21,7 @@ Android, Kotlin, Jetpack Compose, RemoteViews. Пакет `app.flipclock`, versi
 - widget/WidgetUpdater.kt — часы и погода. XML в app/src/main/res/layout/.
 - data/CityNowStore.kt — краткая погода списка городов: один запрос на все, не чаще интервала из настроек; isOutdated в weather/Models.kt задаёт, когда температура серая.
 - ui/PairTab.kt, widget/DualUpdater.kt, DualWidgetProvider.kt, data/DualPrefs.kt — парные виджеты. В 3.72 режимы «Карточки», «Строки», «Лента». Прежний DualHalvesProvider скрыт из выбора и сохранён для установленных экземпляров. Оба варианта карточек используют widget_dual_halves.xml. Размеры пересчитываются по ширине и высоте.
+- widget/LockWidget.kt, res/xml/lock_*.xml, res/values/samsung_widget_attrs.xml — погода в строке под часами на экране блокировки One UI. Samsung её не документирует; клетка на Fold около 53 dp.
 - ui/ForecastActivity.kt, ForecastDetails.kt, SkyBackdrop.kt — прогноз, эффекты и раскладка в две колонки от 680 dp. В 3.71 закреплены кнопки закрытия и ограничена область отрисовки карты.
 - ui/RainPanel.kt, PrecipMap.kt — история радара RainViewer и отдельная почасовая вероятность осадков Open-Meteo. Не трактовать отсутствие покрытия как отсутствие дождя.
 - weather/OpenMeteoClient.kt, WeatherRepository.kt, WeatherWorker.kt — запросы, кэш и обновление. Сохранить режим Wi-Fi и интервалы 30/45/60 минут.
