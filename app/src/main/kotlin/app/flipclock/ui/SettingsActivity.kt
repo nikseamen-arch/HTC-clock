@@ -156,9 +156,8 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Будильник и звук могли измениться, пока программа была свёрнута.
+        // Режим звука мог измениться, пока программа была свёрнута.
         model.resumes++
-        // Виджет перечитывает будильники: так он обновляется и после выдачи доступа через ADB.
         val appContext = applicationContext
         kotlin.concurrent.thread {
             runCatching {
@@ -420,17 +419,6 @@ private fun LookTab(
             val size = app.flipclock.widget.PanelSize
             PercentSlider("Высота нижней панели", model.panelHeight, size.HEIGHT_MIN, size.HEIGHT_MAX) { model.choosePanelHeight(it) }
             PercentSlider("Размер текста на панели", model.panelText, size.TEXT_MIN, size.TEXT_MAX) { model.choosePanelText(it) }
-        }
-        if (template != "minimal") {
-            val context = LocalContext.current
-            // Чтение полного списка будильников занимает время: не на главном потоке.
-            val report by androidx.compose.runtime.produceState("", model.resumes) {
-                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    app.flipclock.widget.Indicators.report(context)
-                }
-            }
-            Text(report, color = Muted, fontSize = 12.sp)
-            Spacer(Modifier.height(8.dp))
         }
         Text("Формат", color = Muted, fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))
